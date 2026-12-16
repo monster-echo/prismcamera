@@ -1,0 +1,6 @@
+{
+  "name": "libprismcam.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "Prism Camera zero-copy AVCodec HTTP-FLV & Web Studio NDK engine"
+}

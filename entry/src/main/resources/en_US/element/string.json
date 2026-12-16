@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Prism Camera: Wireless OBS studio camera with 3D LUT grading, portrait blur & layer scenes"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Prism Camera Main Window"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Prism Camera"
+    },
+    {
+      "name": "perm_camera_reason",
+      "value": "Used for live camera preview, portrait blur, 3D LUT grading, and streaming HD video to OBS on your local network."
+    },
+    {
+      "name": "perm_mic_reason",
+      "value": "Used when Audio Output is enabled to stream microphone audio alongside video to OBS."
+    }
+  ]
+}

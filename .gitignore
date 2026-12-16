@@ -1,0 +1,31 @@
+# Dependencies & build caches
+/node_modules
+/oh_modules
+/local.properties
+/.hvigor
+/.idea
+/.preview
+/.cxx
+**/.cxx/
+build/
+**/build/
+*.hap
+*.app
+*.hsp
+*.tmp.png
+.DS_Store
+
+# Signing materials & secrets (NEVER commit)
+*.p12
+*.p7b
+*.cer
+*.csr
+*.keystore
+*.jks
+signing/
+release/
+
+# Local verification & store screenshots
+store-screenshots/
+docs/screenshots/
+scripts/__pycache__/

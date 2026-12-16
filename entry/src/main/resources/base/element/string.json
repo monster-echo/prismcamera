@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "棱镜相机：面向 OBS 的专业无线相机、3D LUT 调色与场景图层工作站"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "棱镜相机主窗口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "棱镜相机"
+    },
+    {
+      "name": "perm_camera_reason",
+      "value": "用于实时画面取景、人像虚化、3D LUT 调色及向局域网内的 OBS 输出高清视频流。"
+    },
+    {
+      "name": "perm_mic_reason",
+      "value": "用于在您开启声音输出时采集手机麦克风音频并同步混流传输至电脑 OBS。"
+    }
+  ]
+}
