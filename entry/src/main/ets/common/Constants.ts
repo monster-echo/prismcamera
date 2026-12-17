@@ -322,17 +322,17 @@ export class AppConstants {
   static readonly CANVAS_STICKERS: string[] = ['✨', '🔥', '🎙️', '🎬', '💡', '🚀', '❤️', '👏'];
 
   static readonly LUT_ASSETS: LutAssetItem[] = [
-    { id: 'kodak', name: 'Kodak 2383', rawPath: 'luts/YouTube_Podcast_Kodak2383.cube', swatch: '#51637F', thumbPath: 'luts/thumbs/kodak.jpg' },
-    { id: 'portra', name: 'Portra 400', rawPath: 'luts/Portra_400.cube', swatch: '#A06B4B', thumbPath: 'luts/thumbs/portra.jpg' },
-    { id: 'neutral', name: 'Neutral', rawPath: 'luts/Neutral.cube', swatch: '#B9B9B9', thumbPath: 'luts/thumbs/neutral.jpg' },
-    { id: 'vivid', name: '清透', rawPath: 'luts/vivid.cube', swatch: '#E08A62', thumbPath: 'luts/thumbs/vivid.jpg' },
-    { id: 'warm_film', name: '暖影', rawPath: 'luts/warm_film.cube', swatch: '#C38A5C', thumbPath: 'luts/thumbs/warm_film.jpg' },
-    { id: 'cool_cinema', name: '冷影', rawPath: 'luts/cool_cinema.cube', swatch: '#4C7D8C', thumbPath: 'luts/thumbs/cool_cinema.jpg' },
-    { id: 'golden', name: '暖食', rawPath: 'luts/golden.cube', swatch: '#D6A43C', thumbPath: 'luts/thumbs/golden.jpg' },
-    { id: 'moody', name: '雾气', rawPath: 'luts/moody.cube', swatch: '#5D6C6C', thumbPath: 'luts/thumbs/moody.jpg' },
-    { id: 'cream', name: '奶油', rawPath: 'luts/cream.cube', swatch: '#D3BFAF', thumbPath: 'luts/thumbs/cream.jpg' },
-    { id: 'fresh', name: '清晨', rawPath: 'luts/fresh.cube', swatch: '#7FA79F', thumbPath: 'luts/thumbs/fresh.jpg' },
-    { id: 'night', name: '夜色', rawPath: 'luts/night.cube', swatch: '#263650', thumbPath: 'luts/thumbs/night.jpg' }
+    { id: 'kodak', name: 'Kodak 2383', rawPath: 'luts/YouTube_Podcast_Kodak2383.cube', swatch: Colors.lutKodak, thumbPath: 'luts/thumbs/kodak.jpg' },
+    { id: 'portra', name: 'Portra 400', rawPath: 'luts/Portra_400.cube', swatch: Colors.lutPortra, thumbPath: 'luts/thumbs/portra.jpg' },
+    { id: 'neutral', name: 'Neutral', rawPath: 'luts/Neutral.cube', swatch: Colors.lutNeutral, thumbPath: 'luts/thumbs/neutral.jpg' },
+    { id: 'vivid', name: '清透', rawPath: 'luts/vivid.cube', swatch: Colors.lutVivid, thumbPath: 'luts/thumbs/vivid.jpg' },
+    { id: 'warm_film', name: '暖影', rawPath: 'luts/warm_film.cube', swatch: Colors.lutWarmFilm, thumbPath: 'luts/thumbs/warm_film.jpg' },
+    { id: 'cool_cinema', name: '冷影', rawPath: 'luts/cool_cinema.cube', swatch: Colors.lutCoolCinema, thumbPath: 'luts/thumbs/cool_cinema.jpg' },
+    { id: 'golden', name: '暖食', rawPath: 'luts/golden.cube', swatch: Colors.lutGolden, thumbPath: 'luts/thumbs/golden.jpg' },
+    { id: 'moody', name: '雾气', rawPath: 'luts/moody.cube', swatch: Colors.lutMoody, thumbPath: 'luts/thumbs/moody.jpg' },
+    { id: 'cream', name: '奶油', rawPath: 'luts/cream.cube', swatch: Colors.lutCream, thumbPath: 'luts/thumbs/cream.jpg' },
+    { id: 'fresh', name: '清晨', rawPath: 'luts/fresh.cube', swatch: Colors.lutFresh, thumbPath: 'luts/thumbs/fresh.jpg' },
+    { id: 'night', name: '夜色', rawPath: 'luts/night.cube', swatch: Colors.lutNight, thumbPath: 'luts/thumbs/night.jpg' }
   ];
 
   static readonly LUT_PRESETS: LutPresetItem[] = [

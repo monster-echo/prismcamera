@@ -341,7 +341,7 @@ export struct ObsScanPage {
             Column() {
               this.scanSheetAction(SysIcons.PHONE, '手动输入 IP', true, () => {
                 this.releaseScannerOnly().then(() => {
-                  this.store.navStack.pushPath({ name: 'obs_manual' });
+                  this.store.pushPage('obs_manual');
                 });
               })
 
@@ -393,6 +393,7 @@ export struct ObsScanPage {
     .backgroundColor(Colors.black)
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onShown(() => {
+      this.store.syncStatusBarForRoute(true);
       if (!this.scanActive && this.surfaceId && !this.leaving) {
         this.startEmbeddedScan();
       }
@@ -482,7 +483,7 @@ export struct ObsManualPage {
                   .fontSize(15)
                   .fontColor($r('app.color.text_primary'))
                   .placeholderColor($r('app.color.text_muted'))
-                  .backgroundColor(Colors.modalCard)
+                  .backgroundColor($r('app.color.bg_primary'))
                   .borderRadius(12)
                   .padding({ left: 12, right: 12 })
                   .onChange((v: string) => {
@@ -504,7 +505,7 @@ export struct ObsManualPage {
                   .fontSize(15)
                   .fontColor($r('app.color.text_primary'))
                   .placeholderColor($r('app.color.text_muted'))
-                  .backgroundColor(Colors.modalCard)
+                  .backgroundColor($r('app.color.bg_primary'))
                   .borderRadius(12)
                   .padding({ left: 12, right: 12 })
                   .onChange((v: string) => {
@@ -542,7 +543,7 @@ export struct ObsManualPage {
                 .layoutWeight(1)
                 .height(44)
                 .padding({ left: 4, right: 8 })
-                .backgroundColor(Colors.modalCard)
+                .backgroundColor($r('app.color.bg_primary'))
                 .borderRadius(12)
               }
               .width('100%')
@@ -586,6 +587,7 @@ export struct ObsManualPage {
           .padding({ left: 16, right: 16, top: 8, bottom: 12 })
         }
         .layoutWeight(1)
+        .align(Alignment.Top)
         .scrollBar(BarState.Off)
 
         Column({ space: 12 }) {
@@ -606,9 +608,9 @@ export struct ObsManualPage {
             .height(44)
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
-            .fontColor(Colors.white)
-            .backgroundColor(Colors.transparent)
-            .border({ width: 1, color: Colors.modalBorder })
+            .fontColor($r('app.color.text_primary'))
+            .backgroundColor($r('app.color.bg_secondary'))
+            .border({ width: 1, color: $r('app.color.border_subtle') })
             .onClick(() => {
               this.store.copyToClipboard(this.store.flvStreamUrl, '推流地址');
             })
@@ -622,6 +624,9 @@ export struct ObsManualPage {
     .title('手动连接')
     .backgroundColor($r('app.color.bg_primary'))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .onShown(() => {
+      this.store.syncStatusBarForRoute(false);
+    })
   }
 }
 
@@ -762,14 +767,6 @@ export struct UsbGuidePage {
         }
         .margin({ left: 0, right: 0 })
         .divider({ strokeWidth: 0.5, color: $r('app.color.border_subtle'), startMargin: 48, endMargin: 16 })
-
-        ListItem() {
-          Text('OBS 中的媒体源请使用上面的 3 号地址；浏览器控台请使用 4 号地址。')
-            .fontSize(12)
-            .fontColor($r('app.color.text_muted'))
-            .width('100%')
-            .padding({ left: 4, right: 4 })
-        }
       }
       .width('100%')
       .height('100%')

@@ -152,7 +152,7 @@ export class ObsWebSocketClient {
       const timeoutId = setTimeout(() => {
         finish({
           ok: false,
-          message: `连接电脑 OBS (${cfg.host}:${cfg.port}) 超时，请确认电脑与手机在同一局域网且已开启 OBS WebSocket 服务`
+          message: '连接超时，请检查局域网与 OBS 服务'
         });
       }, 6500);
 
@@ -195,7 +195,7 @@ export class ObsWebSocketClient {
           const authObj = pkt.d.authentication;
           if (authObj && authObj.challenge && authObj.salt) {
             if (!cfg.password) {
-              clearAndFinish({ ok: false, message: '电脑 OBS 开启了密码保护，请扫码或填入 WebSocket 密码' });
+              clearAndFinish({ ok: false, message: '请扫码或输入 OBS 密码' });
               return;
             }
             const secret = await ObsWebSocketClient.sha256Base64(cfg.password + authObj.salt);
@@ -231,7 +231,7 @@ export class ObsWebSocketClient {
           const status = pkt.d.requestStatus;
           if (reqId === 'req_get_scene') {
             if (!status?.result || !pkt.d.responseData?.currentProgramSceneName) {
-              clearAndFinish({ ok: false, message: '未能获取电脑 OBS 当前场景名称' });
+              clearAndFinish({ ok: false, message: '未找到 OBS 当前场景' });
               return;
             }
             activeScene = pkt.d.responseData.currentProgramSceneName;
@@ -274,7 +274,7 @@ export class ObsWebSocketClient {
               clearAndFinish({
                 ok: true,
                 sceneName: activeScene,
-                message: `已在电脑 OBS 场景「${activeScene}」自动建好 0MB 缓冲硬解媒体源`
+                message: `已连接 OBS「${activeScene}」`
               });
               return;
             }
@@ -298,7 +298,7 @@ export class ObsWebSocketClient {
 
             clearAndFinish({
               ok: false,
-              message: `OBS 创建媒体源失败（${status?.code ?? 0}）：${status?.comment ?? ''}`
+              message: '无法创建 OBS 来源'
             });
             return;
           }
@@ -307,7 +307,7 @@ export class ObsWebSocketClient {
             clearAndFinish({
               ok: true,
               sceneName: activeScene,
-              message: `已同步更新电脑 OBS「${cfg.sceneInputName}」流地址与零缓冲参数`
+              message: `已更新 OBS「${cfg.sceneInputName}」`
             });
           }
         }
@@ -315,7 +315,7 @@ export class ObsWebSocketClient {
 
       ws.on('close', (_err, res) => {
         if (!settled) {
-          const reason = res?.code === 4009 ? 'OBS WebSocket 密码错误，请重新扫码' : 'OBS 连接已关闭';
+          const reason = res?.code === 4009 ? 'OBS 密码错误' : 'OBS 连接已断开';
           clearAndFinish({ ok: false, message: reason });
         }
       });
@@ -323,7 +323,7 @@ export class ObsWebSocketClient {
       ws.on('error', () => {
         clearAndFinish({
           ok: false,
-          message: `无法连接 ${cfg.host}:${cfg.port}，请在电脑 OBS 顶部菜单「工具 -> WebSocket 服务器设置」勾选开启服务`
+          message: '无法连接电脑 OBS，请确认已开启 WebSocket 服务'
         });
       });
 

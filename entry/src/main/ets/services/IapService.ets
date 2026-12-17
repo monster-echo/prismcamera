@@ -53,8 +53,8 @@ interface OrderView {
 }
 
 const TAG = 'PrismCamIap';
-const UNSUPPORTED_MSG = '当前设备不支持应用内购买';
-const GOODS_MISSING_MSG = '商品暂不可用，请稍后重试';
+const UNSUPPORTED_MSG = '暂不可用';
+const GOODS_MISSING_MSG = '暂不可用';
 const MAX_QUERY_PAGES = 5;
 
 function defaultProduct(): IapProductDisplay {
@@ -149,7 +149,7 @@ export class IapService {
         AppConstants.IAP_PRO, IapService.errText(e));
       return {
         success: false,
-        message: `支付未完成：${IapService.friendlyError(e)}`,
+        message: IapService.friendlyError(e),
         alreadyOwned: code === 1001860051
       };
     }
@@ -162,7 +162,6 @@ export class IapService {
     }
     try {
       let found = false;
-      let sawPaidOrder = false;
       let token: string | undefined = undefined;
       for (let page = 1; page <= MAX_QUERY_PAGES; page++) {
         const param: iap.QueryPurchasesParameter = {
@@ -177,7 +176,6 @@ export class IapService {
         for (const raw of list) {
           const order = IapService.parseOrder(raw);
           if (!order || !order.paid) continue;
-          sawPaidOrder = true;
           if (order.purchaseToken && order.orderId) {
             await IapService.finishOrder(context, order.purchaseToken, order.orderId);
           }
@@ -191,7 +189,7 @@ export class IapService {
       if (!found) {
         return {
           success: false,
-          message: sawPaidOrder ? '当前华为账号没有本应用的买断记录' : '当前华为账号无买断记录'
+          message: '未找到购买记录'
         };
       }
       hilog.info(0x0001, TAG, 'restore ok');
@@ -271,27 +269,14 @@ export class IapService {
   private static friendlyError(e: Object): string {
     const code: number | undefined = (e as BusinessError)?.code;
     switch (code) {
-      case 401: return '支付参数错误，请更新应用后重试';
-      case 801: return UNSUPPORTED_MSG;
       case 1001860000: return '已取消支付';
-      case 1001860001: return '支付服务异常，请稍后重试';
-      case 1001860002: return '应用未授权，请通过华为应用市场安装后重试';
-      case 1001860003: return '商品信息无效，请稍后重试';
       case 1001860004: return '操作过于频繁，请稍后重试';
-      case 1001860005: return '网络异常，请检查网络后重试';
-      case 1001860007: return '当前地区暂未上架该商品';
+      case 1001860005: return '网络异常，请稍后重试';
       case 1001860050: return '请先登录华为账号';
-      case 1001860051: return '当前华为账号已拥有该商品，请点「恢复购买」';
-      case 1001860054: return '当前账号所在国家或地区不支持应用内购买';
-      case 1001860056: return '当前华为账号暂不可购买，请稍后重试';
-      case 1001860059: return '优惠信息已失效，请稍后重试';
-      case 1001860060: return '支付签名校验失败，请更新应用后重试';
+      case 1001860051: return '已购买，请点「恢复购买」';
       default: break;
     }
-    if (code !== undefined) {
-      return `支付服务暂不可用（${code}）`;
-    }
-    return '支付服务不可用，请更新系统后重试';
+    return '暂不可用';
   }
 
   private static errText(e: Object): string {

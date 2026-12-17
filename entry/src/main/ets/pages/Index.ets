@@ -29,6 +29,7 @@ struct Index {
   @Local studioTab: ActiveModalKind = 'portrait';
   @Local studioSpecOpen: boolean = false;
   @Local studioSpecAspect: string = '9:16';
+  @Local privacyBoxChecked: boolean = false;
 
   // 画布手势状态：点按对焦框 + 曝光拖动 + 双指缩放指示
   @Local focusVisible: boolean = false;
@@ -103,7 +104,8 @@ struct Index {
       return;
     }
     this.idleTimer = setTimeout(() => {
-      if (this.store.hasCameraPermission && this.store.activeModal === 'none' && this.store.autoHideControls) {
+      if (this.store.privacyAccepted && this.store.hasCameraPermission &&
+        this.store.activeModal === 'none' && this.store.autoHideControls) {
         this.getUIContext().animateTo({ duration: 280, curve: Curve.EaseOut }, () => {
           this.store.hudVisible = false;
         });
@@ -624,6 +626,7 @@ struct Index {
         StudioBottomModalHost({ embedded: true, forcedKind: this.studioTab })
       }
       .layoutWeight(1)
+      .align(Alignment.Top)
       .scrollBar(BarState.Off)
     }
     .width(360)
@@ -967,7 +970,8 @@ struct Index {
             .border({ width: this.studioWideMode() ? 1 : 0, color: Colors.modalBorder })
             .clip(this.studioWideMode())
 
-          if (this.store.hasCameraPermission && this.store.isSimulatorPreview && !this.studioWideMode()) {
+          if (this.store.privacyAccepted && this.store.hasCameraPermission &&
+            this.store.isSimulatorPreview && !this.studioWideMode()) {
             Image($rawfile('sprites/viewfinder_macro_pcb.webp'))
               .width('100%')
               .height('100%')
@@ -992,7 +996,8 @@ struct Index {
             // 双击画面：快捷翻转前后镜头
             TapGesture({ count: 2 })
               .onAction(() => {
-                if (this.store.hasCameraPermission && this.store.doubleTapFlip && this.store.activeModal === 'none') {
+                if (this.store.privacyAccepted && this.store.hasCameraPermission &&
+                  this.store.doubleTapFlip && this.store.activeModal === 'none') {
                   this.wakeHud();
                   this.flipBounceTrigger++;
                   this.store.switchLens(this.store.lensSlot === 'front' ? 'wide' : 'front');
@@ -1002,7 +1007,7 @@ struct Index {
             // 单击画面：若控栏隐藏则呼出；若打开 Modal 则轻点空白收起；否则点按对焦 + 测光！
             TapGesture({ count: 1 })
               .onAction((ev: GestureEvent) => {
-                if (!this.store.hasCameraPermission) {
+                if (!this.store.privacyAccepted || !this.store.hasCameraPermission) {
                   return;
                 }
                 if (this.store.activeModal !== 'none') {
@@ -1034,7 +1039,7 @@ struct Index {
                   ? this.store.zoomRatio : this.store.opticalZoom;
               })
               .onActionUpdate((ev: GestureEvent) => {
-                if (!this.store.hasCameraPermission) {
+                if (!this.store.privacyAccepted || !this.store.hasCameraPermission) {
                   return;
                 }
                 if (this.store.activeModal === 'layers') {
@@ -1061,7 +1066,7 @@ struct Index {
                 }
               })
               .onActionUpdate((ev: GestureEvent) => {
-                if (!this.store.hasCameraPermission) {
+                if (!this.store.privacyAccepted || !this.store.hasCameraPermission) {
                   return;
                 }
                 const dx = ev.offsetX - this.lastPanX;
@@ -1104,7 +1109,7 @@ struct Index {
           // 长按画面：仅非 Modal 取景态锁定/解锁曝光与焦点，绝不抢占图层拖拽手势
           LongPressGesture({ duration: 480 })
             .onAction((ev: GestureEvent) => {
-              if (!this.store.hasCameraPermission || this.store.activeModal !== 'none') {
+              if (!this.store.privacyAccepted || !this.store.hasCameraPermission || this.store.activeModal !== 'none') {
                 return;
               }
               this.wakeHud();
@@ -1118,7 +1123,7 @@ struct Index {
         )
 
         // 对焦框 + 曝光太阳指示（随手势实时反馈，绝不入 OBS！）
-        if (this.focusVisible && this.store.hasCameraPermission && !this.studioWideMode()) {
+        if (this.focusVisible && this.store.privacyAccepted && this.store.hasCameraPermission && !this.studioWideMode()) {
           Column({ space: 4 }) {
             Row({ space: 6 }) {
               Stack({ alignContent: Alignment.Center }) {
@@ -1169,14 +1174,126 @@ struct Index {
             .hitTestBehavior(HitTestMode.None)
         }
 
-        // 2. 未授权时的极简视觉引导（仅在同步权限检查确认未授权后展示，绝不闪屏）
-        if (this.store.permissionChecked && !this.store.hasCameraPermission) {
+        // 2A. 首次启动隐私明示同意门禁（未勾选同意前绝不申请任何权限或读取联网/购买状态）
+        if (this.store.privacyChecked && !this.store.privacyAccepted) {
+          Column() {
+            Column({ space: 16 }) {
+              Image($r('app.media.ic_brand_cam'))
+                .width(64)
+                .height(64)
+                .borderRadius(16)
+                .objectFit(ImageFit.Cover)
+
+              Text('欢迎使用棱镜相机')
+                .fontSize(20)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(Colors.white)
+
+              Text('棱镜相机是一款本地优先的局域网 OBS 专业机位工具。相机画面、麦克风声音（默认关闭）及端侧 AI 人像与美颜处理均在本机实时完成，不会上传至运营者服务器。我们仅在你明确同意后申请相机等必要权限，并可按需使用华为应用内购买服务校验 Pro 权益。')
+                .fontSize(13)
+                .lineHeight(20)
+                .fontColor(Colors.studioInk)
+                .width('100%')
+
+              Row({ space: 10 }) {
+                Checkbox({ name: 'privacy_consent', group: 'privacy' })
+                  .select(this.privacyBoxChecked)
+                  .selectedColor(Colors.prismBlue)
+                  .unselectedColor(Colors.studioSub)
+                  .width(20)
+                  .height(20)
+                  .onChange((checked: boolean) => {
+                    this.privacyBoxChecked = checked;
+                  })
+
+                Text() {
+                  Span('我已阅读并同意 ')
+                    .fontColor(Colors.studioInk)
+                  Span('《隐私政策》')
+                    .fontColor(Colors.accent)
+                    .onClick(() => {
+                      this.store.pushPage('legal_privacy');
+                    })
+                  Span(' 与 ')
+                    .fontColor(Colors.studioInk)
+                  Span('《用户协议》')
+                    .fontColor(Colors.accent)
+                    .onClick(() => {
+                      this.store.pushPage('legal_terms');
+                    })
+                }
+                .fontSize(13)
+                .lineHeight(20)
+                .layoutWeight(1)
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Top)
+
+              Row({ space: 12 }) {
+                Button('不同意', { type: ButtonType.Capsule })
+                  .layoutWeight(1)
+                  .height(46)
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(Colors.white)
+                  .backgroundColor(Colors.studioElevated)
+                  .border({ width: 1, color: Colors.studioLine })
+                  .onClick(() => {
+                    this.store.declinePrivacy();
+                  })
+
+                Button('同意并继续', { type: ButtonType.Capsule })
+                  .layoutWeight(1)
+                  .height(46)
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(Colors.white)
+                  .backgroundColor(Colors.prismBlue)
+                  .onClick(() => {
+                    if (!this.privacyBoxChecked) {
+                      this.store.showToast('请先勾选同意《隐私政策》与《用户协议》');
+                      return;
+                    }
+                    void this.store.acceptPrivacy();
+                  })
+              }
+              .width('100%')
+            }
+            .width('100%')
+            .constraintSize({ maxWidth: 380 })
+            .padding(24)
+            .backgroundColor(Colors.studioPanel)
+            .borderRadius(24)
+            .border({ width: 1, color: Colors.studioLine })
+            .alignItems(HorizontalAlign.Center)
+          }
+          .width('100%')
+          .height('100%')
+          .padding({ left: 24, right: 24 })
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
+          .backgroundColor(Colors.studioBg)
+          .hitTestBehavior(HitTestMode.Block)
+        } else if (this.store.privacyAccepted && this.store.permissionChecked && !this.store.hasCameraPermission) {
+          // 2B. 已同意隐私政策后的相机权限引导
           Column({ space: 18 }) {
             Image($r('app.media.ic_brand_cam'))
               .width(88)
               .height(88)
               .borderRadius(22)
               .objectFit(ImageFit.Cover)
+
+            Text('需要相机权限')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(Colors.white)
+
+            Text('棱镜相机需要相机权限，用于实时取景、光学变焦与本地 OBS 推流')
+              .fontSize(13)
+              .lineHeight(20)
+              .fontColor(Colors.studioSub)
+              .textAlign(TextAlign.Center)
+              .constraintSize({ maxWidth: 280 })
 
             Button('开启相机', { type: ButtonType.Capsule })
               .height(48)
@@ -1189,28 +1306,26 @@ struct Index {
                 this.store.requestCameraAndStart();
               })
 
-            Text() {
-              Span('继续使用即表示同意 ')
-                .fontColor(Colors.studioSub)
-              Span('《隐私政策》')
+            Row({ space: 16 }) {
+              Text('《隐私政策》')
+                .fontSize(12)
                 .fontColor(Colors.accent)
                 .onClick(() => {
                   this.store.pushPage('legal_privacy');
                 })
-              Span(' 与 ')
-                .fontColor(Colors.studioSub)
-              Span('《用户协议》')
+              Text('《用户协议》')
+                .fontSize(12)
                 .fontColor(Colors.accent)
                 .onClick(() => {
                   this.store.pushPage('legal_terms');
                 })
             }
-            .fontSize(12)
           }
+          .padding({ left: 24, right: 24 })
         }
 
         // 3. 极简可隐藏悬浮控栏（顶栏仅 3 个高价值元素；麦克风已收进设置；无 Modal 时可下滑隐藏、点击呼出）
-        if (this.store.hasCameraPermission) {
+        if (this.store.privacyAccepted && this.store.hasCameraPermission) {
           Column() {
             // 顶栏（Stack 保证中间输出规格胶囊严格像素级居中）：左 [连 OBS] · 中 [输出胶囊] · 右 [设置]
             Stack({ alignContent: Alignment.Center }) {
@@ -1352,13 +1467,13 @@ struct Index {
           .hitTestBehavior(HitTestMode.Transparent)
         }
 
-        if (this.store.hasCameraPermission && this.studioWideMode()) {
+        if (this.store.privacyAccepted && this.store.hasCameraPermission && this.studioWideMode()) {
           this.studioOverlay()
         }
 
         // 直播中且控栏隐藏时的极简状态胶囊
-        if (this.store.hasCameraPermission && this.store.obsClients > 0 && !this.store.hudVisible &&
-          this.store.activeModal === 'none' && !this.studioWideMode()) {
+        if (this.store.privacyAccepted && this.store.hasCameraPermission && this.store.obsClients > 0 &&
+          !this.store.hudVisible && this.store.activeModal === 'none' && !this.studioWideMode()) {
           Row({ space: 8 }) {
             Row()
               .width(7)
@@ -1377,6 +1492,34 @@ struct Index {
           .borderRadius(999)
           .border({ width: 0.8, color: Colors.modalBorder })
           .position({ left: 16, top: 58 })
+          .hitTestBehavior(HitTestMode.None)
+        }
+
+        // 人工智能生成合成显式标识（开启人像/美颜/染发/人脸合成特效时固定展示于取景画布左上角）
+        if (this.store.privacyAccepted && this.store.hasCameraPermission && this.store.isAiSynthesisActive) {
+          Row({ space: 6 }) {
+            Row()
+              .width(6)
+              .height(6)
+              .borderRadius(3)
+              .backgroundColor(Colors.accent)
+            Text('AI生成')
+              .fontSize(11)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(Colors.white)
+          }
+          .height(26)
+          .padding({ left: 10, right: 10 })
+          .backgroundColor(Colors.scrimDark)
+          .backdropBlur(16)
+          .borderRadius(999)
+          .border({ width: 0.8, color: Colors.modalBorder })
+          .position({
+            left: this.studioWideMode() ? this.studioPreviewX() + 14 : 16,
+            top: this.studioWideMode()
+              ? this.studioPreviewY() + 14
+              : ((!this.store.hudVisible && this.store.activeModal === 'none' && this.store.obsClients > 0) ? 98 : 62)
+          })
           .hitTestBehavior(HitTestMode.None)
         }
 

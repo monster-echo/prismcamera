@@ -91,7 +91,7 @@ export struct SettingsPage {
           ListItem() {
             NativeListRow({
               icon: this.store.isPro ? SysIcons.CHECK_CIRCLE : SysIcons.PRO_CROWN,
-              iconColor: this.store.isPro ? Colors.tallyLiveDot : Colors.proGoldBright,
+              iconColor: this.store.isPro ? $r('app.color.tally_live') : $r('app.color.pro_gold_text'),
               title: '棱镜相机 Pro',
               value: this.store.isPro ? '已解锁' : '去除画面水印',
               onTap: () => {
@@ -348,7 +348,7 @@ export struct AudioStationPage {
                 Progress({ value: this.store.audioLevel, total: 100, type: ProgressType.Linear })
                   .width('100%')
                   .height(8)
-                  .color(this.store.audioLevel > 82 ? Colors.tallyRec : Colors.tallyLiveDot)
+                  .color(this.store.audioLevel > 82 ? $r('app.color.danger') : $r('app.color.tally_live'))
                   .backgroundColor($r('app.color.bg_secondary'))
 
                 Row() {
@@ -474,11 +474,11 @@ export struct StreamQualityPage {
     Text(aspect)
       .fontSize(12)
       .fontWeight(this.qualityAspect === aspect ? FontWeight.Bold : FontWeight.Medium)
-      .fontColor(this.qualityAspect === aspect ? Colors.white : Colors.studioSub)
+      .fontColor(this.qualityAspect === aspect ? Colors.white : $r('app.color.text_secondary'))
       .height(32)
       .padding({ left: 14, right: 14 })
       .borderRadius(9)
-      .backgroundColor(this.qualityAspect === aspect ? Colors.studioElevated : Colors.transparent)
+      .backgroundColor(this.qualityAspect === aspect ? $r('app.color.bg_studio_elevated') : Colors.transparent)
       .onClick(() => {
         this.qualityAspect = aspect;
       })
@@ -502,7 +502,7 @@ export struct StreamQualityPage {
       if (this.store.presetId === spec.id) {
         SymbolGlyph(SysIcons.CHECKMARK)
           .fontSize(18)
-          .fontColor([Colors.accent])
+          .fontColor([$r('app.color.accent_blue')])
       }
     }
     .width('100%')
@@ -531,9 +531,9 @@ export struct StreamQualityPage {
             this.aspectTab('4:3')
           }
           .padding(3)
-          .backgroundColor(Colors.modalCard)
+          .backgroundColor($r('app.color.bg_secondary'))
           .borderRadius(12)
-          .border({ width: 1, color: Colors.modalBorder })
+          .border({ width: 1, color: $r('app.color.border_subtle') })
         }
 
         ListItem() {
@@ -568,35 +568,27 @@ export struct StreamQualityPage {
             Row({ space: 12 }) {
               SymbolGlyph(SysIcons.PICTURE_LAYER)
                 .fontSize(20)
-                .fontColor([this.store.showWatermark ? Colors.accent : $r('app.color.text_secondary')])
-              Column({ space: 2 }) {
-                Row({ space: 6 }) {
-                  Text('棱镜角标水印')
-                    .fontSize(15)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.text_primary'))
-                  if (!this.store.isPro) {
-                    Text('Pro')
-                      .fontSize(10)
-                      .fontWeight(FontWeight.Bold)
-                      .fontColor(Colors.proGoldBright)
-                      .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                      .borderRadius(6)
-                      .backgroundColor(Colors.proGoldSoftBg)
-                  }
+                .fontColor([this.store.showWatermark ? $r('app.color.accent_blue') : $r('app.color.text_secondary')])
+              Row({ space: 6 }) {
+                Text('棱镜角标水印')
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.text_primary'))
+                if (!this.store.isPro) {
+                  Text('Pro')
+                    .fontSize(10)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor($r('app.color.pro_gold_text'))
+                    .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                    .borderRadius(6)
+                    .backgroundColor($r('app.color.pro_gold_soft_bg'))
                 }
-                Text(this.store.isPro
-                  ? '推流画面右下角显示半透明品牌角标'
-                  : '升级 Pro 后可关闭推流画面右下角品牌水印')
-                  .fontSize(12)
-                  .fontColor($r('app.color.text_secondary'))
               }
-              .alignItems(HorizontalAlign.Start)
               .layoutWeight(1)
 
               if (this.store.isPro) {
                 Toggle({ type: ToggleType.Switch, isOn: this.store.showWatermark })
-                  .selectedColor(Colors.accent)
+                  .selectedColor($r('app.color.accent_solid'))
                   .onChange((isOn: boolean) => {
                     this.store.setShowWatermark(isOn);
                   })
@@ -605,10 +597,10 @@ export struct StreamQualityPage {
                   Text('去水印')
                     .fontSize(13)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(Colors.proGoldBright)
+                    .fontColor($r('app.color.pro_gold_text'))
                   SymbolGlyph(SysIcons.CHEVRON_RIGHT)
                     .fontSize(14)
-                    .fontColor([Colors.proGoldBright])
+                    .fontColor([$r('app.color.pro_gold_text')])
                 }
               }
             }
@@ -625,7 +617,7 @@ export struct StreamQualityPage {
         .margin({ left: 0, right: 0 })
 
         ListItem() {
-          Text('编码与传输')
+          Text('码率')
             .fontSize(11)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.text_muted'))
@@ -633,24 +625,6 @@ export struct StreamQualityPage {
             .width('100%')
         }
         ListItemGroup({ style: ListItemGroupStyle.CARD }) {
-          ListItem() {
-            NativeListRow({
-              icon: SysIcons.CABLE,
-              iconColor: $r('app.color.text_secondary'),
-              title: '协议',
-              value: 'FLV · 局域网',
-              showArrow: false
-            })
-          }
-          ListItem() {
-            NativeListRow({
-              icon: SysIcons.DUAL_ASPECT,
-              iconColor: $r('app.color.text_secondary'),
-              title: '编码',
-              value: 'H.264 · 硬件加速',
-              showArrow: false
-            })
-          }
           ListItem() {
             Row({ space: 10 }) {
               Text('码率上限')
@@ -838,7 +812,7 @@ export struct ViewfinderPrefsPage {
                 .value(`${this.store.dimDelaySec} 秒`)
                 .font({ size: 13, weight: FontWeight.Medium })
                 .fontColor($r('app.color.text_secondary'))
-                .backgroundColor(Color.Transparent)
+                .backgroundColor(Colors.transparent)
                 .onSelect((index: number) => {
                   this.store.setDimDelay(index === 0 ? 30 : (index === 2 ? 120 : 60));
                 })
@@ -889,7 +863,7 @@ export struct AssetsLibraryPage {
       }
       SymbolGlyph(this.store.activeLutAssetId === asset.id ? SysIcons.CHECKMARK : SysIcons.EYE_ON)
         .fontSize(16)
-        .fontColor([this.store.activeLutAssetId === asset.id ? Colors.accent : $r('app.color.text_secondary')])
+        .fontColor([this.store.activeLutAssetId === asset.id ? $r('app.color.accent_blue') : $r('app.color.text_secondary')])
         .onClick(() => {
           this.store.loadLutAssetById(asset.id);
         })
@@ -912,7 +886,7 @@ export struct AssetsLibraryPage {
         .width(26)
         .height(26)
         .borderRadius(8)
-        .backgroundColor(Colors.customLutChip)
+        .backgroundColor($r('app.color.custom_lut_chip'))
         .border({ width: 1, color: $r('app.color.border_subtle') })
       Text(this.store.customLutTitle || '自定义 LUT')
         .fontSize(15)
@@ -921,7 +895,7 @@ export struct AssetsLibraryPage {
         .layoutWeight(1)
       SymbolGlyph(SysIcons.CHECKMARK)
         .fontSize(16)
-        .fontColor([Colors.accent])
+        .fontColor([$r('app.color.accent_blue')])
       SymbolGlyph(SysIcons.MORE)
         .fontSize(16)
         .fontColor([$r('app.color.text_secondary')])
@@ -995,7 +969,7 @@ export struct AssetsLibraryPage {
         .fontColor($r('app.color.text_secondary'))
       SymbolGlyph(this.store.hasCustomLogo && this.store.logoAssetReady ? SysIcons.EYE_ON : SysIcons.EYE_OFF)
         .fontSize(16)
-        .fontColor([this.store.hasCustomLogo && this.store.logoAssetReady ? Colors.accent : $r('app.color.text_secondary')])
+        .fontColor([this.store.hasCustomLogo && this.store.logoAssetReady ? $r('app.color.accent_blue') : $r('app.color.text_secondary')])
         .onClick(() => {
           if (this.store.logoAssetReady) {
             this.store.toggleFixedLayerVisibility('logo');
@@ -1042,7 +1016,7 @@ export struct AssetsLibraryPage {
         .fontColor($r('app.color.text_secondary'))
       SymbolGlyph(this.store.hasCustomBg && this.store.showBackgroundLayer ? SysIcons.EYE_ON : SysIcons.EYE_OFF)
         .fontSize(16)
-        .fontColor([this.store.hasCustomBg && this.store.showBackgroundLayer ? Colors.accent : $r('app.color.text_secondary')])
+        .fontColor([this.store.hasCustomBg && this.store.showBackgroundLayer ? $r('app.color.accent_blue') : $r('app.color.text_secondary')])
         .onClick(() => {
           if (this.store.hasCustomBg) {
             this.store.toggleFixedLayerVisibility('background');
@@ -1352,6 +1326,9 @@ export struct ObsNetworkPage {
     .title('连接与网络')
     .backgroundColor($r('app.color.bg_primary'))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .onShown(() => {
+      this.store.syncStatusBarForRoute(false);
+    })
   }
 }
 
@@ -1436,7 +1413,7 @@ export struct HardwareDiagPage {
             NativeListRow({
               icon: SysIcons.LAYERS_3D,
               title: 'GPU',
-              value: this.store.gpuAvailable ? (this.store.gpuRenderer || '已启用') : '不可用',
+              value: this.store.gpuAvailable ? '已启用' : '不可用',
               showArrow: false
             })
           }
@@ -1605,7 +1582,7 @@ export struct LegalDocPage {
               Row({ space: 8 }) {
                 Text('•')
                   .fontSize(14)
-                  .fontColor(Colors.accent)
+                  .fontColor($r('app.color.accent_blue'))
                 Text(blk.text)
                   .fontSize(13.5)
                   .lineHeight(22)
@@ -1629,6 +1606,7 @@ export struct LegalDocPage {
       }
       .width('100%')
       .height('100%')
+      .align(Alignment.Top)
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
     }

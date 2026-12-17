@@ -53,6 +53,7 @@ export class Colors {
   static readonly tallyLiveBg: string = '#2410B981';
   static readonly tallyRec: string = '#EF4444';
   static readonly tallyRecSolid: string = '#C81E1E';
+  static readonly tallyRecText: string = '#FCA5A5';
   static readonly tallyRecBg: string = '#2EEF4444';
   static readonly tallyIdle: string = '#F59E0B';
   static readonly peakingCyan: string = '#7DD3FC';
@@ -69,6 +70,13 @@ export class Colors {
   static readonly scrimDark: string = '#AD080A0F';
   static readonly scrimMid: string = '#73000000';
   static readonly scrimLight: string = '#33000000';
+
+  // Canvas 2D 推流叠层色
+  static readonly overlayLivePillBg: string = 'rgba(13, 15, 22, 0.86)';
+  static readonly overlayCardBg: string = 'rgba(11, 13, 20, 0.88)';
+  static readonly overlayCardStroke: string = 'rgba(255, 255, 255, 0.28)';
+  static readonly overlaySoftStroke: string = 'rgba(255, 255, 255, 0.24)';
+  static readonly overlayWatermarkBg: string = 'rgba(11, 13, 20, 0.58)';
 
   // Canvas 预设色彩（背景/边框/文字名片条调色板）
   static readonly swatchMidnightA: string = '#111827';
@@ -112,6 +120,17 @@ export class Colors {
   static readonly lutBwB: string = '#18181B';
   static readonly lutGreenA: string = '#22C55E';
   static readonly lutGreenB: string = '#15803D';
+  static readonly lutKodak: string = '#51637F';
+  static readonly lutPortra: string = '#A06B4B';
+  static readonly lutNeutral: string = '#B9B9B9';
+  static readonly lutVivid: string = '#E08A62';
+  static readonly lutWarmFilm: string = '#C38A5C';
+  static readonly lutCoolCinema: string = '#4C7D8C';
+  static readonly lutGolden: string = '#D6A43C';
+  static readonly lutMoody: string = '#5D6C6C';
+  static readonly lutCream: string = '#D3BFAF';
+  static readonly lutFresh: string = '#7FA79F';
+  static readonly lutNight: string = '#263650';
 
   // AI 实时染发色卡（纯 GPU 沙龙染发色板）
   static readonly hairBlonde: string = '#F5C542';

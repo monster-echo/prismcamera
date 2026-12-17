@@ -81,6 +81,14 @@
       "value": "#FBBF24"
     },
     {
+      "name": "pro_gold_soft_bg",
+      "value": "#26C9922E"
+    },
+    {
+      "name": "custom_lut_chip",
+      "value": "#4A5568"
+    },
+    {
       "name": "tally_live",
       "value": "#34D399"
     },

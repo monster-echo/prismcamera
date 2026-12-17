@@ -534,6 +534,11 @@ export struct StudioBottomModalHost {
       .alignItems(VerticalAlign.Bottom)
       .border({ width: { bottom: 1 }, color: Colors.modalDivider })
 
+      Text('端侧 AI 生成合成处理 · 开启效果后画面将显示显式标识')
+        .fontSize(11)
+        .fontColor(Colors.studioSub)
+        .width('100%')
+
       if (this.portraitTab === 0) {
         // AI 人像背景 5 模式
         Scroll() {
@@ -1097,13 +1102,13 @@ export struct StudioBottomModalHost {
 
         if (tpl.showLiveBadge === true) {
           Text('LIVE')
-            .fontSize(5)
+            .fontSize(8)
             .fontWeight(FontWeight.Bold)
             .fontColor(Colors.white)
-            .padding({ left: 3, right: 3, top: 1, bottom: 1 })
+            .padding({ left: 4, right: 4, top: 1, bottom: 1 })
             .borderRadius(99)
-            .backgroundColor(Colors.tallyRec)
-            .position({ x: 5, y: 5 })
+            .backgroundColor(Colors.tallyRecSolid)
+            .position({ x: 4, y: 4 })
         }
 
         if (tpl.showSpeakerCard === true) {
@@ -1477,7 +1482,7 @@ export struct StudioBottomModalHost {
             })
           Text('删除')
             .fontSize(12)
-            .fontColor(Colors.tallyRec)
+            .fontColor(Colors.tallyRecText)
             .padding({ left: 8, right: 8, top: 5, bottom: 5 })
             .onClick(() => {
               const cur = this.store.selectedCustomLayer;
@@ -1547,7 +1552,7 @@ export struct StudioBottomModalHost {
             })
           Text('删除')
             .fontSize(12)
-            .fontColor(Colors.tallyRec)
+            .fontColor(Colors.tallyRecText)
             .onClick(() => {
               const cur = this.store.selectedCustomLayer;
               if (cur) {
@@ -1647,7 +1652,7 @@ export struct StudioBottomModalHost {
             } else {
               Text('删除')
                 .fontSize(12)
-                .fontColor(Colors.tallyRec)
+                .fontColor(Colors.tallyRecText)
                 .padding({ left: 10, right: 10, top: 6, bottom: 6 })
                 .borderRadius(999)
                 .backgroundColor(Colors.modalCard)
@@ -1911,7 +1916,7 @@ export struct StudioBottomModalHost {
               if (this.store.logoAssetReady) {
                 Text('移除')
                   .fontSize(13)
-                  .fontColor(Colors.tallyRec)
+                  .fontColor(Colors.tallyRecText)
                   .padding({ left: 12, right: 12, top: 8, bottom: 8 })
                   .borderRadius(999)
                   .backgroundColor(Colors.modalCard)

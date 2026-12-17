@@ -1,11 +1,10 @@
 import { Colors } from '../common/Colors';
-import { AppConstants } from '../common/Constants';
 import { SysIcons } from '../common/SysIcons';
 import { CamStore } from '../services/CamStore';
 import { IapActionResult, IapCatalog, IapService } from '../services/IapService';
 
 /**
- * 棱镜相机 Pro 买断页（一次买断 · 永久去除推流画面品牌角标水印）。
+ * 棱镜相机 Pro 买断页（一次买断 · 永久使用）。
  * 仅在用户主动点击「棱镜相机 Pro」或尝试关闭水印时进入，不做启动弹窗。
  */
 @ComponentV2
@@ -14,7 +13,6 @@ export struct ProUpgradePage {
   @Local catalog: IapCatalog | null = null;
   @Local loading: boolean = true;
   @Local buying: boolean = false;
-  @Local note: string = '';
 
   aboutToAppear(): void {
     this.load();
@@ -34,12 +32,7 @@ export struct ProUpgradePage {
       const silentRestore = await IapService.restorePurchases(ctx);
       if (silentRestore.success) {
         await this.store.setProActive(true);
-        this.note = silentRestore.message;
-        return;
       }
-    }
-    if (!catalog.available && catalog.error) {
-      this.note = catalog.error;
     }
   }
 
@@ -47,54 +40,49 @@ export struct ProUpgradePage {
     return this.catalog && this.catalog.fromStore ? this.catalog.item.priceText : '';
   }
 
-  private available(): boolean {
-    return this.catalog !== null && this.catalog.available;
+  private iapSupported(): boolean {
+    return IapService.isSupported();
   }
 
-  private unsupported(): boolean {
-    return !IapService.isSupported();
+  private canBuy(): boolean {
+    return this.iapSupported() && !this.loading && !this.buying;
   }
 
   private buyLabel(): string {
     if (this.buying) return '处理中…';
-    if (this.loading) return '正在获取商品…';
-    if (!this.available()) return '暂不可用';
+    if (this.loading) return '加载中…';
     return this.price() ? `立即解锁 ${this.price()}` : '立即解锁';
   }
 
   private async buy(): Promise<void> {
-    if (this.buying) return;
+    if (!this.canBuy()) return;
     const ctx = this.store.getAbilityContext();
     if (!ctx) return;
-    if (!this.available()) {
-      this.note = this.catalog?.error || '商品暂不可用，请稍后重试';
-      return;
-    }
     this.buying = true;
-    this.note = '正在拉起收银台…';
     const res: IapActionResult = await IapService.purchase(ctx);
     this.buying = false;
-    this.note = res.message;
     if (res.success) {
       await this.store.setProActive(true);
-      this.store.showToast('已解锁棱镜相机 Pro，角标水印已关闭');
+      this.store.showToast('已解锁棱镜相机 Pro');
     } else if (res.alreadyOwned) {
       await this.restore();
+    } else if (res.message) {
+      this.store.showToast(res.message);
     }
   }
 
   private async restore(): Promise<void> {
-    if (this.buying) return;
+    if (this.buying || !this.iapSupported()) return;
     const ctx = this.store.getAbilityContext();
     if (!ctx) return;
     this.buying = true;
-    this.note = '正在恢复购买…';
     const res = await IapService.restorePurchases(ctx);
     this.buying = false;
-    this.note = res.message;
     if (res.success) {
       await this.store.setProActive(true);
       this.store.showToast('已恢复 Pro 权益');
+    } else if (res.message) {
+      this.store.showToast(res.message);
     }
   }
 
@@ -117,15 +105,13 @@ export struct ProUpgradePage {
           .fontColor(Colors.white)
       }
 
-      Text(this.store.isPro
-        ? '已解锁无水印纯净输出权益'
-        : (this.price() ? `一次买断 ${this.price()} · 永久去除角标水印` : '一次买断 · 永久去除角标水印'))
+      Text(this.store.isPro ? '已解锁无水印纯净输出' : '一次买断 · 永久使用')
         .fontSize(13)
         .fontColor(Colors.prismBluePale)
     }
     .width('100%')
     .padding({ top: 24, bottom: 24, left: 16, right: 16 })
-    .borderRadius(18)
+    .borderRadius(20)
     .linearGradient({
       angle: 145,
       colors: [[Colors.proHeroStart, 0.0], [Colors.studioElevated, 1.0]]
@@ -139,21 +125,20 @@ export struct ProUpgradePage {
       Stack({ alignContent: Alignment.Center }) {
         SymbolGlyph(SysIcons.PICTURE_LAYER)
           .fontSize(22)
-          .fontColor([Colors.proGoldBright])
+          .fontColor([$r('app.color.pro_gold_text')])
       }
       .width(44)
       .height(44)
       .borderRadius(12)
-      .backgroundColor(Colors.proGoldSoftBg)
+      .backgroundColor($r('app.color.pro_gold_soft_bg'))
 
       Column({ space: 4 }) {
-        Text('去除推流画面品牌水印')
+        Text('去除推流画面水印')
           .fontSize(15)
-          .fontWeight(FontWeight.Bold)
+          .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
-        Text('OBS 推流输出 100% 无水印纯净画面，解锁后可在「视频输出」中随时自由开关角标水印。')
-          .fontSize(13)
-          .lineHeight(19)
+        Text('OBS 推流输出纯净画面，无额外水印')
+          .fontSize(12)
           .fontColor($r('app.color.text_secondary'))
       }
       .alignItems(HorizontalAlign.Start)
@@ -162,7 +147,7 @@ export struct ProUpgradePage {
     .width('100%')
     .padding(16)
     .backgroundColor($r('app.color.bg_secondary'))
-    .borderRadius(16)
+    .borderRadius(20)
     .border({ width: 0.5, color: $r('app.color.border_subtle') })
   }
 
@@ -174,48 +159,25 @@ export struct ProUpgradePage {
           this.benefitCard()
 
           if (!this.store.isPro) {
-            if (this.available()) {
-              Button(this.buyLabel())
-                .width('100%')
-                .height(48)
-                .fontSize(16)
-                .fontWeight(FontWeight.Bold)
-                .fontColor(Colors.white)
-                .backgroundColor(Colors.proGoldSolid)
-                .borderRadius(14)
-                .enabled(!this.buying)
-                .onClick(() => {
-                  this.buy();
-                })
-            } else {
-              Button(this.buyLabel())
-                .width('100%')
-                .height(48)
-                .fontSize(16)
-                .fontWeight(FontWeight.Bold)
-                .fontColor($r('app.color.text_secondary'))
-                .backgroundColor($r('app.color.bg_secondary'))
-                .borderRadius(14)
-                .enabled(false)
-            }
+            Button(this.buyLabel())
+              .width('100%')
+              .height(50)
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(Colors.white)
+              .backgroundColor($r('app.color.pro_gold_solid'))
+              .borderRadius(16)
+              .opacity(this.canBuy() ? 1.0 : 0.45)
+              .enabled(this.canBuy())
+              .onClick(() => {
+                this.buy();
+              })
 
-            if (!this.unsupported() && !this.available() && !this.loading) {
-              Text('重新获取商品信息')
-                .fontSize(13)
-                .fontColor(Colors.accent)
-                .width('100%')
-                .textAlign(TextAlign.Center)
-                .padding({ top: 4, bottom: 4 })
-                .onClick(() => {
-                  this.load();
-                })
-            }
-
-            if (!this.unsupported()) {
+            if (this.iapSupported()) {
               Text('恢复购买')
                 .fontSize(14)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(Colors.accent)
+                .fontColor($r('app.color.accent_blue'))
                 .width('100%')
                 .textAlign(TextAlign.Center)
                 .padding({ top: 8, bottom: 8 })
@@ -226,38 +188,23 @@ export struct ProUpgradePage {
           } else {
             Button('返回')
               .width('100%')
-              .height(46)
+              .height(50)
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .fontColor(Colors.white)
-              .backgroundColor(Colors.prismBlue)
-              .borderRadius(14)
+              .backgroundColor($r('app.color.accent_solid'))
+              .borderRadius(16)
               .onClick(() => {
                 this.store.navStack.pop();
               })
           }
-
-          if (this.note) {
-            Text(this.note)
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
-              .width('100%')
-              .textAlign(TextAlign.Center)
-          }
-
-          Text(`非消耗型一次性买断商品（${AppConstants.IAP_PRO}），绑定当前华为账号，换机或重装后可点击「恢复购买」找回权益。`)
-            .fontSize(11)
-            .lineHeight(17)
-            .fontColor($r('app.color.text_muted'))
-            .width('100%')
-            .textAlign(TextAlign.Center)
-            .padding({ top: 4, bottom: 16 })
         }
         .width('100%')
         .padding({ left: 16, right: 16, top: 12, bottom: 24 })
       }
       .width('100%')
       .height('100%')
+      .align(Alignment.Top)
       .scrollBar(BarState.Off)
     }
     .title('棱镜相机 Pro')

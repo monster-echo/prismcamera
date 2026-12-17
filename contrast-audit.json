@@ -1,0 +1,461 @@
+{
+  "alpha_format": "argb",
+  "canvas": {
+    "light": "#FFFFFF",
+    "dark": "#000000"
+  },
+  "defaults": {
+    "body": 4.5,
+    "large": 3.0,
+    "title": 3.0,
+    "icon": 3.0,
+    "ui": 3.0,
+    "control": 4.5,
+    "disabled": 0.0
+  },
+  "pairs": [
+    {
+      "name": "Core: text_primary on bg_primary (Light)",
+      "fg": "text_primary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "Core: text_primary on bg_primary (Dark)",
+      "fg": "text_primary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "Core: text_primary on bg_secondary (Light)",
+      "fg": "text_primary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "Core: text_primary on bg_secondary (Dark)",
+      "fg": "text_primary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "Core: text_secondary on bg_primary (Light)",
+      "fg": "text_secondary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "Core: text_secondary on bg_primary (Dark)",
+      "fg": "text_secondary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "Core: text_secondary on bg_secondary (Light)",
+      "fg": "text_secondary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "Core: text_secondary on bg_secondary (Dark)",
+      "fg": "text_secondary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "Core: text_muted on bg_primary (Light)",
+      "fg": "text_muted",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "Core: text_muted on bg_primary (Dark)",
+      "fg": "text_muted",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "Core: danger on bg_secondary (Light)",
+      "fg": "danger",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "Core: danger on bg_secondary (Dark)",
+      "fg": "danger",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsManualPage: 复制推流地址 button text on bg_secondary (Light)",
+      "fg": "text_primary",
+      "bg": "bg_secondary",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "ObsManualPage: 复制推流地址 button text on bg_secondary (Dark)",
+      "fg": "text_primary",
+      "bg": "bg_secondary",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsManualPage: 连接并创建来源 primary button (Light)",
+      "fg": "#FFFFFF",
+      "bg": "accent_solid",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "ObsManualPage: 连接并创建来源 primary button (Dark)",
+      "fg": "#FFFFFF",
+      "bg": "accent_solid",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsManualPage: TextInput text on bg_primary (Light)",
+      "fg": "text_primary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "ObsManualPage: TextInput text on bg_primary (Dark)",
+      "fg": "text_primary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsManualPage: TextInput placeholder on bg_primary (Light)",
+      "fg": "text_muted",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "ObsManualPage: TextInput placeholder on bg_primary (Dark)",
+      "fg": "text_muted",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsManualPage: Field label text_secondary on bg_secondary (Light)",
+      "fg": "text_secondary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "ObsManualPage: Field label text_secondary on bg_secondary (Dark)",
+      "fg": "text_secondary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsScanPage: Status bar white on black canvas",
+      "fg": "#FFFFFF",
+      "bg": "#000000",
+      "role": "icon",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsScanPage: Top title & hints studio_ink on bg_studio",
+      "fg": "studio_ink",
+      "bg": "bg_studio",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsScanPage: Scan action sheet text on modalGlass (#CC0D0F16)",
+      "fg": "#FFFFFF",
+      "bg": "#CC0D0F16",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ObsScanPage: Scan sheet secondary hint on modalGlass (#CC0D0F16)",
+      "fg": "studio_sub",
+      "bg": "#CC0D0F16",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ProPage: 恢复购买 link accent_blue on bg_primary (Light)",
+      "fg": "accent_blue",
+      "bg": "bg_primary",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "ProPage: 恢复购买 link accent_blue on bg_primary (Dark)",
+      "fg": "accent_blue",
+      "bg": "bg_primary",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ProPage: 立即解锁 button white on pro_gold_solid (Light)",
+      "fg": "#FFFFFF",
+      "bg": "pro_gold_solid",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "ProPage: 立即解锁 button white on pro_gold_solid (Dark)",
+      "fg": "#FFFFFF",
+      "bg": "pro_gold_solid",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ProPage: Hero title white on proHeroStart->studioElevated gradient",
+      "fg": "#FFFFFF",
+      "bg": ["#241D11", "#1E222D"],
+      "role": "title",
+      "theme": "dark"
+    },
+    {
+      "name": "ProPage: Hero subtitle (#93C5FD) on proHeroStart->studioElevated gradient",
+      "fg": "#93C5FD",
+      "bg": ["#241D11", "#1E222D"],
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ProPage: Benefit title text_primary on bg_secondary (Light)",
+      "fg": "text_primary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "ProPage: Benefit title text_primary on bg_secondary (Dark)",
+      "fg": "text_primary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ProPage: 返回 button white on prismBlue (#2563EB)",
+      "fg": "#FFFFFF",
+      "bg": "#2563EB",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Pro gold text on bg_secondary (Light)",
+      "fg": "pro_gold_text",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Pro gold text on bg_secondary (Dark)",
+      "fg": "pro_gold_text",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Pro badge pro_gold_text on pro_gold_soft_bg (Light)",
+      "fg": "pro_gold_text",
+      "bg": "pro_gold_soft_bg",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Pro badge pro_gold_text on pro_gold_soft_bg (Dark)",
+      "fg": "pro_gold_text",
+      "bg": "pro_gold_soft_bg",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Tally live indicator on bg_secondary (Light)",
+      "fg": "tally_live",
+      "bg": "bg_secondary",
+      "role": "icon",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Tally live indicator on bg_secondary (Dark)",
+      "fg": "tally_live",
+      "bg": "bg_secondary",
+      "role": "icon",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Secondary text on bg_primary (Light)",
+      "fg": "text_secondary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Secondary text on bg_primary (Dark)",
+      "fg": "text_secondary",
+      "bg": "bg_primary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Secondary text on bg_secondary (Light)",
+      "fg": "text_secondary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Secondary text on bg_secondary (Dark)",
+      "fg": "text_secondary",
+      "bg": "bg_secondary",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Accent link/icon accent_blue on bg_secondary (Light)",
+      "fg": "accent_blue",
+      "bg": "bg_secondary",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Accent link/icon accent_blue on bg_secondary (Dark)",
+      "fg": "accent_blue",
+      "bg": "bg_secondary",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Accent link accent_blue on bg_primary (Light)",
+      "fg": "accent_blue",
+      "bg": "bg_primary",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Accent link accent_blue on bg_primary (Dark)",
+      "fg": "accent_blue",
+      "bg": "bg_primary",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "SettingsPages: Active aspectTab white on bg_studio_elevated",
+      "fg": "#FFFFFF",
+      "bg": "bg_studio_elevated",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Unselected aspectTab text_secondary on bg_primary (Light)",
+      "fg": "text_secondary",
+      "bg": "bg_primary",
+      "role": "control",
+      "theme": "light"
+    },
+    {
+      "name": "SettingsPages: Unselected aspectTab text_secondary on bg_primary (Dark)",
+      "fg": "text_secondary",
+      "bg": "bg_primary",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "StudioModals: LIVE badge white on tallyRecSolid (#C81E1E)",
+      "fg": "#FFFFFF",
+      "bg": "#C81E1E",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "StudioModals: Destructive text tallyRecText (#FCA5A5) on modalGlass (#CC0D0F16)",
+      "fg": "#FCA5A5",
+      "bg": "#CC0D0F16",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "StudioModals: Destructive chip tallyRecText (#FCA5A5) on modalCard (#29FFFFFF over modalGlass)",
+      "fg": "#FCA5A5",
+      "bg": "#36383E",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "StudioModals: Portrait AI caption studio_sub on modalGlass (#CC0D0F16)",
+      "fg": "studio_sub",
+      "bg": "#CC0D0F16",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ConsentGate: Primary accept button white on prismBlue (#2563EB)",
+      "fg": "#FFFFFF",
+      "bg": "#2563EB",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ConsentGate: Secondary reject button white on studioElevated (#1E222D)",
+      "fg": "#FFFFFF",
+      "bg": "#1E222D",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "ConsentGate: Disclosure copy studio_ink on studioPanel (#11131A)",
+      "fg": "studio_ink",
+      "bg": "#11131A",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ConsentGate: Checkbox label studio_sub on studioPanel (#11131A)",
+      "fg": "studio_sub",
+      "bg": "#11131A",
+      "role": "body",
+      "theme": "dark"
+    },
+    {
+      "name": "ConsentGate: Legal policy link accent (#86AEFF) on studioPanel (#11131A)",
+      "fg": "#86AEFF",
+      "bg": "#11131A",
+      "role": "control",
+      "theme": "dark"
+    },
+    {
+      "name": "CameraHUD: AI 生成合成 badge white on scrimDark (#AD080A0F)",
+      "fg": "#FFFFFF",
+      "bg": "#AD080A0F",
+      "role": "body",
+      "theme": "dark"
+    }
+  ],
+  "scan_exclude": [
+    "design/**",
+    "docs/**",
+    "audit/**",
+    "tests/**",
+    "scripts/**",
+    "store-screenshots/**",
+    "entry/src/main/ets/common/Colors.ts"
+  ]
+}

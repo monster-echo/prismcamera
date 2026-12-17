@@ -80,12 +80,15 @@ export class CamStore {
   private overlayCanvasCtx?: OffscreenCanvasRenderingContext2D;
   private overlayCanvasW: number = 0;
   private overlayCanvasH: number = 0;
+  private lastAiLabelActive: boolean = false;
 
   @Trace breakpoint: BreakpointType = 'sm';
   @Trace safeTopVp: number = 36;
   @Trace safeBottomVp: number = 16;
 
-  // 权限与硬件能力状态
+  // 隐私同意与权限/硬件能力状态
+  @Trace privacyAccepted: boolean = false;
+  @Trace privacyChecked: boolean = false;
   @Trace permissionChecked: boolean = false;
   @Trace hasCameraPermission: boolean = false;
   @Trace hasMicPermission: boolean = false;
@@ -226,14 +229,16 @@ export class CamStore {
 
   async init(ctx: common.UIAbilityContext): Promise<void> {
     this.abilityCtx = ctx;
-    // 在首个 await 与页面首帧渲染前同步检查权限，彻底杜绝已授权冷启动时闪现「开启相机」按钮
-    this.checkPermissionsSync();
-    this.refreshLanIp();
-    void this.loadWatermarkLogo();
-    void this.syncProEntitlementSilent();
     this.restoringPrefs = true;
     try {
       this.prefs = await preferences.getPreferences(ctx, AppConstants.PREFS_NAME);
+      this.privacyAccepted = Boolean(await this.prefs.get('privacyAccepted', false));
+      // 仅在用户已明确同意隐私政策后，在首帧前同步检查权限状态
+      if (this.privacyAccepted) {
+        this.checkPermissionsSync();
+      } else {
+        this.hasCameraPermission = false;
+      }
       this.presetId = String(await this.prefs.get('presetId', 'v_1080p60'));
       this.streamPort = Number(await this.prefs.get('streamPort', AppConstants.DEFAULT_STREAM_PORT));
       this.speakerName = String(await this.prefs.get('speakerName', this.speakerName));
@@ -265,14 +270,26 @@ export class CamStore {
       if (this.lutPreset < 0) {
         this.restoreSavedCustomCubeFile();
       }
-    } catch (_e) {}
-    this.restoringPrefs = false;
+    } catch (_e) {
+    } finally {
+      this.restoringPrefs = false;
+      this.privacyChecked = true;
+    }
+
+    void this.loadWatermarkLogo();
     await this.restorePersistedImageAssets();
     await this.loadBrandLogoForWeb();
-
     await this.loadBundledAiSegModel();
     await this.loadBundledHairSegModel();
     await this.loadBundledFaceLandmarkModel();
+
+    if (!this.privacyAccepted) {
+      this.hasCameraPermission = false;
+      return;
+    }
+
+    this.refreshLanIp();
+    void this.syncProEntitlementSilent();
     await this.checkPermissionsOnly();
     this.pushWebStudioState();
     if (this.hasCameraPermission && this.previewSurfaceId && !this.isStreaming) {
@@ -280,6 +297,34 @@ export class CamStore {
     }
     this.startTelemetryAndRemotePoll();
     this.refreshDimSchedule();
+  }
+
+  async acceptPrivacy(): Promise<void> {
+    this.privacyAccepted = true;
+    try {
+      if (!this.prefs && this.abilityCtx) {
+        this.prefs = await preferences.getPreferences(this.abilityCtx, AppConstants.PREFS_NAME);
+      }
+      if (this.prefs) {
+        await this.prefs.put('privacyAccepted', true);
+        await this.prefs.flush();
+      }
+    } catch (_e) {}
+    this.checkPermissionsSync();
+    this.refreshLanIp();
+    void this.syncProEntitlementSilent();
+    this.pushWebStudioState();
+    this.startTelemetryAndRemotePoll();
+    this.refreshDimSchedule();
+    if (this.hasCameraPermission && this.previewSurfaceId && !this.isStreaming) {
+      await this.restartCameraPipeline();
+    }
+  }
+
+  declinePrivacy(): void {
+    this.privacyAccepted = false;
+    this.hasCameraPermission = false;
+    this.abilityCtx?.terminateSelf().catch(() => {});
   }
 
   private async loadBrandLogoForWeb(): Promise<void> {
@@ -804,6 +849,10 @@ export class CamStore {
   }
 
   refreshLanIp(): void {
+    if (!this.privacyAccepted) {
+      this.lanIp = '127.0.0.1';
+      return;
+    }
     try {
       const ipNum = wifiManager.getIpInfo().ipAddress;
       if (ipNum && ipNum !== 0) {
@@ -873,6 +922,18 @@ export class CamStore {
       this.beautyEyePct > 0 || this.hairColorId > 0 || this.effectId > 0;
   }
 
+  get isAiSynthesisActive(): boolean {
+    if (!this.gpuAvailable) {
+      return false;
+    }
+    const segActive = this.aiSegAvailable && (this.bgMode > 0 || this.spotlightPct > 0 || this.effectId === 4);
+    const hairActive = this.hairSegAvailable && this.hairColorId > 0;
+    const beautyActive = this.retouchPct > 0 || this.beautyWhitenPct > 0 ||
+      this.beautySlimPct > 0 || this.beautyEyePct > 0;
+    const faceEffectActive = this.effectId === 2 || this.effectId === 3;
+    return segActive || hairActive || beautyActive || faceEffectActive;
+  }
+
   get colorModified(): boolean {
     return this.lutPreset !== 0 || Math.abs(this.exposureEv) > 0.05 || this.wbTempPct !== 0 ||
       this.contrastPct !== 100 || this.saturationPct !== 100;
@@ -897,7 +958,6 @@ export class CamStore {
 
   openFramingGuides(): void {
     if (!this.gpuAvailable) {
-      this.showToast('当前设备硬件 GPU 不可用，已禁用画面特效');
       return;
     }
     this.framingTab = 1;
@@ -955,7 +1015,7 @@ export class CamStore {
     if (surfaceId) {
       this.previewSurfaceId = surfaceId;
     }
-    if (!this.abilityCtx) {
+    if (!this.privacyAccepted || !this.abilityCtx) {
       return;
     }
     try {
@@ -982,7 +1042,7 @@ export class CamStore {
       this.showToast('已静音麦克风输出');
       return;
     }
-    if (!this.abilityCtx) {
+    if (!this.privacyAccepted || !this.abilityCtx) {
       return;
     }
     if (!this.hasMicPermission) {
@@ -1091,7 +1151,7 @@ export class CamStore {
       this.showToast(`输入源：${this.audioInputName}`);
       return true;
     } catch (_e) {
-      this.showToast('当前设备不支持切换麦克风');
+      this.showToast('暂不可用');
       return false;
     }
   }
@@ -1109,13 +1169,13 @@ export class CamStore {
       clearTimeout(this.surfaceStartTimer);
       this.surfaceStartTimer = -1;
     }
-    if (!this.hasCameraPermission || this.pausedForScanner) {
+    if (!this.privacyAccepted || !this.hasCameraPermission || this.pausedForScanner) {
       return;
     }
     // 首次进入时 XComponent 的表面刚创建，给窗口和 surface 一点稳定时间再起管线。
     this.surfaceStartTimer = setTimeout(() => {
       this.surfaceStartTimer = -1;
-      if (this.hasCameraPermission && !this.pausedForScanner && this.previewSurfaceId.length > 0) {
+      if (this.privacyAccepted && this.hasCameraPermission && !this.pausedForScanner && this.previewSurfaceId.length > 0) {
         this.restartCameraPipeline();
       }
     }, 250);
@@ -1181,7 +1241,7 @@ export class CamStore {
   }
 
   private async restartCameraPipelineNow(): Promise<void> {
-    if (!this.abilityCtx || !this.previewSurfaceId || !this.hasCameraPermission) {
+    if (!this.privacyAccepted || !this.abilityCtx || !this.previewSurfaceId || !this.hasCameraPermission) {
       return;
     }
     try {
@@ -1223,10 +1283,11 @@ export class CamStore {
   }
 
   onAppForeground(): void {
-    if (!this.abilityCtx || !this.hasCameraPermission || !this.previewSurfaceId) {
+    if (!this.privacyAccepted || !this.abilityCtx || this.pausedForScanner) {
       return;
     }
-    if (this.pausedForScanner || this.studioOutputStopped) {
+    this.checkPermissionsSync();
+    if (!this.hasCameraPermission || !this.previewSurfaceId || this.studioOutputStopped) {
       return;
     }
     this.restartCameraPipeline();
@@ -1329,13 +1390,12 @@ export class CamStore {
   toggleAeAfLock(): void {
     this.aeAfLocked = !this.aeAfLocked;
     this.cameraService.setAeAfLocked(this.aeAfLocked);
-    this.showToast(this.aeAfLocked ? '已锁定曝光与焦点 (AE/AF Lock)' : '已恢复自动曝光与对焦');
+    this.showToast(this.aeAfLocked ? '已锁定曝光与对焦' : '已恢复自动曝光与对焦');
   }
 
   openModal(kind: ActiveModalKind): void {
     const gpuModals: ActiveModalKind[] = ['framing', 'portrait', 'color', 'layers'];
     if (gpuModals.includes(kind) && !this.gpuAvailable) {
-      this.showToast('当前设备硬件 GPU 不可用，已禁用画面特效');
       return;
     }
     if (kind === 'framing') {
@@ -1603,6 +1663,9 @@ export class CamStore {
       bgColorBB: bgSw.bB
     };
     nativeStreamer.updateStudioParams(payload);
+    if (this.isAiSynthesisActive !== this.lastAiLabelActive) {
+      this.rebuildOverlayLayer();
+    }
   }
 
   /**
@@ -2270,7 +2333,7 @@ export class CamStore {
 
   private async syncProEntitlementSilent(): Promise<void> {
     const ctx = this.abilityCtx;
-    if (!ctx || this.isPro || !IapService.isSupported()) {
+    if (!this.privacyAccepted || !ctx || this.isPro || !IapService.isSupported()) {
       return;
     }
     try {
@@ -2318,8 +2381,10 @@ export class CamStore {
     const ovW = dims[0];
     const ovH = dims[1];
     const watermarkActive = !this.isPro || this.showWatermark;
+    const aiLabelActive = this.isAiSynthesisActive && !this.isPro;
+    this.lastAiLabelActive = this.isAiSynthesisActive;
 
-    if (!watermarkActive && !this.showLiveBadge && !this.showSpeakerCard && !this.showSticker &&
+    if (!watermarkActive && !aiLabelActive && !this.showLiveBadge && !this.showSpeakerCard && !this.showSticker &&
       !(this.logoPreview && this.hasCustomLogo) && !this.customLayers.some((l): boolean => l.visible)) {
       nativeStreamer.setOverlayRgba(0, 0, new ArrayBuffer(0));
       return;
@@ -2356,7 +2421,7 @@ export class CamStore {
         const pillH = Math.round(36 * ui);
         const px = ovW - pillW - Math.round(24 * ui);
         const py = Math.round(24 * ui);
-        ctx.fillStyle = 'rgba(13, 15, 22, 0.86)';
+        ctx.fillStyle = Colors.overlayLivePillBg;
         ctx.beginPath();
         ctx.roundRect(px, py, pillW, pillH, Math.round(18 * ui));
         ctx.fill();
@@ -2396,12 +2461,12 @@ export class CamStore {
         const cx = Math.round(Math.min(ovW - cardW - padEdge, Math.max(padEdge, this.cardX * ovW)));
         const cy = Math.round(Math.min(ovH - cardH - padEdge, Math.max(padEdge, this.cardY * ovH)));
 
-        ctx.fillStyle = 'rgba(11, 13, 20, 0.88)';
+        ctx.fillStyle = Colors.overlayCardBg;
         ctx.beginPath();
         ctx.roundRect(cx, cy, cardW, cardH, Math.round(18 * sc));
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.strokeStyle = Colors.overlayCardStroke;
         ctx.lineWidth = Math.max(1.5, Math.round(1.6 * ui));
         ctx.beginPath();
         ctx.roundRect(cx, cy, cardW, cardH, Math.round(18 * sc));
@@ -2439,11 +2504,11 @@ export class CamStore {
           const cx = Math.round(Math.min(ovW - cardW - padEdge, Math.max(padEdge, layer.x * ovW)));
           const cy = Math.round(Math.min(ovH - cardH - padEdge, Math.max(padEdge, layer.y * ovH)));
           const accent = (AppConstants.ACCENT_SWATCHES[layer.accentIdx] || AppConstants.ACCENT_SWATCHES[2]).hex;
-          ctx.fillStyle = 'rgba(11, 13, 20, 0.88)';
+          ctx.fillStyle = Colors.overlayCardBg;
           ctx.beginPath();
           ctx.roundRect(cx, cy, cardW, cardH, Math.round(16 * s));
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+          ctx.strokeStyle = Colors.overlaySoftStroke;
           ctx.lineWidth = Math.max(1.2, Math.round(1.4 * ui));
           ctx.beginPath();
           ctx.roundRect(cx, cy, cardW, cardH, Math.round(16 * s));
@@ -2494,12 +2559,12 @@ export class CamStore {
 
         ctx.save();
         ctx.globalAlpha = 0.78;
-        ctx.fillStyle = 'rgba(11, 13, 20, 0.58)';
+        ctx.fillStyle = Colors.overlayWatermarkBg;
         ctx.beginPath();
         ctx.roundRect(wx, wy, pillW, pillH, Math.round(pillH / 2));
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.strokeStyle = Colors.overlaySoftStroke;
         ctx.lineWidth = Math.max(1, Math.round(1.1 * ui));
         ctx.beginPath();
         ctx.roundRect(wx, wy, pillW, pillH, Math.round(pillH / 2));
@@ -2517,6 +2582,38 @@ export class CamStore {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, wx + padL + iconBox + gap, wy + pillH / 2 + Math.round(0.5 * ui));
+        ctx.restore();
+      }
+
+      // 7. 人工智能生成合成显式标识（左下角半透明胶囊，与右下角品牌水印对称不遮挡）
+      if (aiLabelActive) {
+        const margin = Math.round(20 * ui);
+        const pillH = Math.round(32 * ui);
+        const padX = Math.round(12 * ui);
+        const label = 'AI生成';
+        ctx.font = `bold ${Math.round(13 * ui)}px sans-serif`;
+        const textW = Math.ceil(ctx.measureText(label).width);
+        const pillW = padX * 2 + textW;
+        const ax = margin;
+        const ay = ovH - pillH - margin;
+
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = Colors.overlayWatermarkBg;
+        ctx.beginPath();
+        ctx.roundRect(ax, ay, pillW, pillH, Math.round(pillH / 2));
+        ctx.fill();
+
+        ctx.strokeStyle = Colors.overlaySoftStroke;
+        ctx.lineWidth = Math.max(1, Math.round(1.1 * ui));
+        ctx.beginPath();
+        ctx.roundRect(ax, ay, pillW, pillH, Math.round(pillH / 2));
+        ctx.stroke();
+
+        ctx.fillStyle = Colors.white;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, ax + padX, ay + pillH / 2 + Math.round(0.5 * ui));
         ctx.restore();
       }
 
@@ -2805,6 +2902,9 @@ export class CamStore {
   }
 
   private startTelemetryAndRemotePoll(): void {
+    if (!this.privacyAccepted) {
+      return;
+    }
     clearInterval(this.telemetryTimer);
     this.telemetryTimer = setInterval(() => {
       const st: StreamStats = nativeStreamer.getStreamStats();
@@ -2817,6 +2917,9 @@ export class CamStore {
       if (this.gpuAvailable !== st.gpuAvailable) this.gpuAvailable = st.gpuAvailable;
       if (this.aiSegAvailable !== st.aiSegAvailable) this.aiSegAvailable = st.aiSegAvailable;
       if (this.hairSegAvailable !== st.hairSegAvailable) this.hairSegAvailable = st.hairSegAvailable;
+      if (this.isAiSynthesisActive !== this.lastAiLabelActive) {
+        this.rebuildOverlayLayer();
+      }
       if (st.gpuRenderer && this.gpuRenderer !== st.gpuRenderer) this.gpuRenderer = st.gpuRenderer;
       if (this.audioEnabled && this.audioLevel !== st.audioLevel) {
         this.audioLevel = st.audioLevel;
@@ -3109,8 +3212,11 @@ export class CamStore {
     if (!this.abilityCtx) {
       return;
     }
+    const paths = this.navStack.getAllPathName();
+    const topPath = paths.length > 0 ? paths[paths.length - 1] : '';
+    const isDarkCanvas = onRootCamera || topPath === 'obs_scan';
     const isSystemLight = this.abilityCtx.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
-    const contentColor = (!onRootCamera && isSystemLight) ? Colors.studioBg : Colors.white;
+    const contentColor = (!isDarkCanvas && isSystemLight) ? Colors.studioBg : Colors.white;
     window.getLastWindow(this.abilityCtx).then((win: window.Window) => {
       try {
         win.setWindowSystemBarProperties({
@@ -3123,9 +3229,9 @@ export class CamStore {
 
   pushPage(name: string): void {
     this.closeModal();
+    this.navStack.pushPath({ name: name });
     // 扫码页为全屏深色相机背景，保持白色状态栏文字图标清晰可见
     this.syncStatusBarForRoute(name === 'obs_scan');
-    this.navStack.pushPath({ name: name });
     this.refreshDimSchedule();
   }
 
