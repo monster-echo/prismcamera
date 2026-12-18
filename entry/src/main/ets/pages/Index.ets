@@ -826,7 +826,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .hitTestBehavior(HitTestMode.Block)
+    .hitTestBehavior(HitTestMode.Default)
   }
 
   // 仅本机可见的构图参考线（绝不进入 OBS 推流！）
@@ -1273,7 +1273,7 @@ struct Index {
           .justifyContent(FlexAlign.Center)
           .alignItems(HorizontalAlign.Center)
           .backgroundColor(Colors.studioBg)
-          .hitTestBehavior(HitTestMode.Block)
+          .hitTestBehavior(HitTestMode.Default)
         } else if (this.store.privacyAccepted && this.store.permissionChecked && !this.store.hasCameraPermission) {
           // 2B. 已同意隐私政策后的相机权限引导
           Column({ space: 18 }) {
